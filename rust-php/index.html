@@ -1,0 +1,291 @@
+<title>Rust for PHP Developers</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* layout: sticky contents rail + one column of PHP/Rust pairs */
+:root{--bg:#f6f7f9;--panel:#fff;--fg:#1b2130;--muted:#5b6475;--line:#dde1e8;--php:#4f5b93;--rust:#a8481c;--trap:#9b1c31;--good:#1d6b52;--code:#161b26;--codefg:#dce1ea;--kw:#f0a478;--str:#a5d6a0;--com:#8b95a8;--num:#8fc7ee;
+--d:'Space Grotesk',system-ui,sans-serif;--b:'IBM Plex Sans',system-ui,sans-serif;--m:'IBM Plex Mono',ui-monospace,monospace}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141c;--panel:#181e29;--fg:#e5e8ee;--muted:#9aa4b5;--line:#2a3342;--php:#a3aee0;--rust:#ee9265;--trap:#f08594;--good:#6fcbaa;--code:#0a0d13;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10141c;--panel:#181e29;--fg:#e5e8ee;--muted:#9aa4b5;--line:#2a3342;--php:#a3aee0;--rust:#ee9265;--trap:#f08594;--good:#6fcbaa;--code:#0a0d13;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{background:var(--bg);color:var(--fg);font:16px/1.65 var(--b)}
+.wrap{max-width:1240px;margin:auto;padding-block:40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2{font-family:var(--d);line-height:1.15;text-wrap:balance;margin:0}h1{font-size:clamp(2rem,5vw,3.4rem);letter-spacing:-.02em}h2{font-size:1.6rem}
+.intro{border-bottom:1px solid var(--line);padding-bottom:32px}.intro p{max-width:62ch;color:var(--muted);font-size:1.1rem}
+.grid{display:grid;grid-template-columns:220px minmax(0,1fr);gap:44px;margin-top:32px}
+nav{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px);align-self:start;max-height:calc(100vh - 32px);overflow:auto;font-size:.86rem}
+nav p{margin:14px 0 4px;font-weight:600}nav a{display:flex;gap:10px;color:var(--muted);text-decoration:none;padding:3px 0}nav a span,.num{font-family:var(--m)}nav a:hover{color:var(--rust)}
+a{color:var(--rust)}a:focus-visible{outline:2px solid var(--rust);outline-offset:2px}
+main{min-width:0}section{margin-bottom:64px;scroll-margin-top:20px}
+section>header{display:flex;gap:14px;align-items:baseline}.num{color:var(--rust);font-size:.9rem}.lead{color:var(--muted);max-width:68ch}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:12px;margin:18px 0}
+figure{margin:0;min-width:0;background:var(--code);color:var(--codefg);border:1px solid var(--line);border-radius:6px;display:flex;flex-direction:column}
+figcaption{font:500 .8rem var(--m);padding:8px 14px;border-bottom:1px solid #2a3342}.php figcaption{color:#aab4e8}.rs figcaption{color:#f0a478}
+pre{margin:0;padding:14px;overflow-x:auto;font:.8rem/1.7 var(--m)}code{font-family:var(--m);font-size:.9em}
+.k{color:var(--kw)}.s{color:var(--str)}.c{color:var(--com)}.n{color:var(--num)}
+.alert{--a:var(--rust);display:grid;grid-template-columns:130px minmax(0,1fr);gap:16px;padding:14px 18px;margin-top:10px;border:1px solid color-mix(in srgb,var(--a) 40%,var(--line));background:color-mix(in srgb,var(--a) 7%,var(--panel));border-radius:6px}
+.trap{--a:var(--trap)}.good{--a:var(--good)}.tag{color:var(--a);font-size:.8rem;font-weight:600}.alert h3{margin:0;font-size:1rem}.alert p{margin:4px 0 0;max-width:70ch}
+.scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;background:var(--panel);font-size:.93rem;margin-top:16px}th,td{text-align:left;padding:10px 14px;border:1px solid var(--line)}thead th{font-family:var(--d)}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}nav{position:static;max-height:260px;border:1px solid var(--line);border-radius:6px;padding:4px 14px 12px}.alert{grid-template-columns:1fr;gap:4px}}
+</style>
+<div class="wrap"><div class="intro"><h1>Rust for PHP Developers</h1>
+<p>You already know how to program. This guide puts PHP and Rust side by side and flags the places where your PHP habits will mislead you.</p></div>
+<div class="grid"><nav aria-label="Contents"><p>Basics</p><a href="#setup"><span>01</span>Cargo and your first program</a><a href="#variables"><span>02</span>Variables and mutability</a><a href="#types"><span>03</span>Types</a><a href="#strings"><span>04</span>Strings</a><a href="#functions"><span>05</span>Functions</a><a href="#control"><span>06</span>Conditions and loops</a><a href="#collections"><span>07</span>Arrays, vectors and maps</a><p>Ownership</p><a href="#ownership"><span>08</span>Ownership</a><a href="#borrowing"><span>09</span>Borrowing and references</a><a href="#lifetimes"><span>10</span>Lifetimes</a><p>Modeling</p><a href="#structs"><span>11</span>Structs and methods</a><a href="#enums"><span>12</span>Enums and match</a><p>Safety</p><a href="#option"><span>13</span>Option instead of null</a><a href="#errors"><span>14</span>Result instead of exceptions</a><p>Abstraction</p><a href="#traits"><span>15</span>Traits and generics</a><a href="#concurrency"><span>16</span>Concurrency</a><p>Review</p><a href="#sheet">Cheat sheet</a><a href="#next">Next steps</a></nav><main><section id="setup"><header><span class="num">01</span><h2>Cargo and your first program</h2></header><p class="lead">Cargo does the job of Composer, and also builds, runs, tests and formats your code.</p>
+<div class="pair"><figure class="php"><figcaption>PHP</figcaption><pre><code>// terminal
+composer init
+composer require monolog/monolog
+php index.php
+
+// index.php
+&lt;?php
+echo &quot;Hello, world\n&quot;;</code></pre></figure><figure class="rs"><figcaption>Rust</figcaption><pre><code>// terminal
+// cargo new world &amp;&amp; cd world
+// cargo add serde
+// cargo run
+
+// src/main.rs
+fn main() {
+    println!(&quot;Hello, world&quot;);
+}</code></pre></figure></div><aside class="alert differs"><b class="tag">Differs from PHP</b><div><h3>You compile before you run</h3><p><code>cargo run</code> builds a native binary first. Use <code>cargo check</code> for fast error checking while you write. The <code>!</code> in <code>println!</code> marks a macro, not a normal function.</p></div></aside></section><section id="variables"><header><span class="num">02</span><h2>Variables and mutability</h2></header><p class="lead"><code>let</code> declares a variable. There is no <code>$</code>.</p>
+<div class="pair"><figure class="php"><figcaption>PHP</figcaption><pre><code>$speed = 120;
+$speed = 140;      // fine
+
+const LIMIT = 120;</code></pre></figure><figure class="rs"><figcaption>Rust</figcaption><pre><code>let speed = 120;
+// speed = 140;    // compile error
+
+let mut current = 120;
+current = 140;     // fine, declared mut
+
+const LIMIT: u32 = 120;
+
+let input = &quot;42&quot;;                  // text
+let input: i32 = input.parse().unwrap(); // number</code></pre></figure></div><aside class="alert differs"><b class="tag">Differs from PHP</b><div><h3>Variables are immutable by default</h3><p>You must write <code>mut</code> to change a value. In PHP every variable can change.</p></div></aside><aside class="alert differs"><b class="tag">Differs from PHP</b><div><h3>Shadowing is not mutation</h3><p>Repeating <code>let</code> with the same name creates a new variable, which may have a different type. <code>unwrap()</code> crashes on bad input; see Result below for the proper way.</p></div></aside></section><section id="types"><header><span class="num">03</span><h2>Types</h2></header><p class="lead">Rust infers most types, but every value has exactly one, fixed at compile time.</p>
+<div class="pair"><figure class="php"><figcaption>PHP</figcaption><pre><code>$count = 7;             // int
+$price = 2.5;           // float
+$total = $count * $price;  // 17.5
+
+$half = 7 / 2;          // 3.5</code></pre></figure><figure class="rs"><figcaption>Rust</figcaption><pre><code>let count: i32 = 7;
+let price: f64 = 2.5;
+let total = count as f64 * price;  // 17.5
+
+let half = 7 / 2;       // 3
+let exact = 7.0 / 2.0;  // 3.5</code></pre></figure></div><aside class="alert trap"><b class="tag">Common trap</b><div><h3>No automatic conversion</h3><p><code>count * price</code> does not compile. Convert explicitly with <code>as</code>, <code>From</code> or <code>TryFrom</code>. Note that <code>as</code> can silently truncate.</p></div></aside><aside class="alert trap"><b class="tag">Common trap</b><div><h3>Integer division drops the remainder</h3><p><code>7 / 2</code> is <code>3</code>. Integers also have a fixed size: overflow panics in debug builds and wraps around by default in release builds. Use <code>checked_add</code> when it matters.</p></div></aside></section><section id="strings"><header><span class="num">04</span><h2>Strings</h2></header><p class="lead">Two types cover most work: <code>String</code> owns its text, <code>&amp;str</code> is a borrowed view of text.</p>
+<div class="pair"><figure class="php"><figcaption>PHP</figcaption><pre><code>$plate = &quot;ABC-123&quot;;
+$label = &quot;Plate: $plate&quot;;
+$label .= &quot; (active)&quot;;
+echo strlen($plate);</code></pre></figure><figure class="rs"><figcaption>Rust</figcaption><pre><code>let plate: &amp;str = &quot;ABC-123&quot;;
+let mut label: String = format!(&quot;Plate: {plate}&quot;);
+label.push_str(&quot; (active)&quot;);
+println!(&quot;{}&quot;, plate.len());</code></pre></figure></div><aside class="alert differs"><b class="tag">Differs from PHP</b><div><h3>Two string types</h3><p>Accept <code>&amp;str</code> in function parameters and store <code>String</code> in structs. Convert with <code>.to_string()</code> or <code>&amp;my_string</code>.</p></div></aside><aside class="alert trap"><b class="tag">Common trap</b><div><h3>You cannot index a string</h3><p><code>plate[0]</code> does not compile because text is UTF-8 and an Arabic letter takes more than one byte. Use <code>.chars()</code>. <code>len()</code> counts bytes, like <code>strlen</code>.</p></div></aside></section><section id="functions"><header><span class="num">05</span><h2>Functions</h2></header><p class="lead">Parameter and return types are required.</p>
+<div class="pair"><figure class="php"><figcaption>PHP</figcaption><pre><code>function isSpeeding(int $speed): bool {
+    return $speed &gt; 120;
+}</code></pre></figure><figure class="rs"><figcaption>Rust</figcaption><pre><code>fn is_speeding(speed: i32) -&gt; bool {
+    speed &gt; 120
+}</code></pre></figure></div><aside class="alert differs"><b class="tag">Differs from PHP</b><div><h3>The last expression is the return value</h3><p>Leave off the semicolon to return it. Adding <code>;</code> turns it into a statement and the compiler reports a type mismatch. <code>return</code> is still used for early exits.</p></div></aside><aside class="alert differs"><b class="tag">Differs from PHP</b><div><h3>No default or named arguments</h3><p>Use <code>Option&lt;T&gt;</code>, a settings struct or a builder.</p></div></aside></section><section id="control"><header><span class="num">06</span><h2>Conditions and loops</h2></header><p class="lead"><code>if</code> needs no parentheses and produces a value.</p>
+<div class="pair"><figure class="php"><figcaption>PHP</figcaption><pre><code>$status = $speed &gt; 120 ? &quot;over&quot; : &quot;ok&quot;;
+
+if (count($items)) { echo &quot;has items&quot;; }
+
+for ($i = 0; $i &lt; 5; $i++) {
+    echo $i;
+}</code></pre></figure><figure class="rs"><figcaption>Rust</figcaption><pre><code>let speed = 130;
+let items = vec![1, 2];
+let status = if speed &gt; 120 { &quot;over&quot; } else { &quot;ok&quot; };
+
+if !items.is_empty() { println!(&quot;has items&quot;); }
+
+for i in 0..5 {          // 0,1,2,3,4
+    println!(&quot;{i}&quot;);
+}</code></pre></figure></div><aside class="alert trap"><b class="tag">Common trap</b><div><h3>No truthy or falsy values</h3><p>A condition must be a <code>bool</code>. <code>if count</code>, <code>if name</code> and <code>if 0</code> do not compile.</p></div></aside><aside class="alert differs"><b class="tag">Differs from PHP</b><div><h3>No C-style for loop or ternary</h3><p>Loop over ranges and iterators. <code>0..5</code> excludes 5 and <code>0..=5</code> includes it. There are also <code>while</code> and <code>loop</code>.</p></div></aside></section><section id="collections"><header><span class="num">07</span><h2>Arrays, vectors and maps</h2></header><p class="lead">PHP's one array type becomes several specific types.</p>
+<div class="pair"><figure class="php"><figcaption>PHP</figcaption><pre><code>$ids = [1, 2, 3];
+$ids[] = 4;
+
+$drivers = [&quot;D1&quot; =&gt; &quot;Omar&quot;];
+echo $drivers[&quot;D2&quot;] ?? &quot;unknown&quot;;
+
+$even = array_filter($ids,
+    fn($id) =&gt; $id % 2 === 0);</code></pre></figure><figure class="rs"><figcaption>Rust</figcaption><pre><code>use std::collections::HashMap;
+
+let fixed = [1, 2, 3];          // array: size is fixed
+let mut ids = vec![1, 2, 3];    // Vec: growable
+ids.push(4);
+
+let mut drivers = HashMap::new();
+drivers.insert(&quot;D1&quot;, &quot;Omar&quot;);
+println!(&quot;{}&quot;, drivers.get(&quot;D2&quot;).unwrap_or(&amp;&quot;unknown&quot;));
+
+let even: Vec&lt;i32&gt; = ids.iter()
+    .copied()
+    .filter(|id| id % 2 == 0)
+    .collect();</code></pre></figure></div><aside class="alert differs"><b class="tag">Differs from PHP</b><div><h3>A HashMap has no order</h3><p>PHP arrays keep insertion order. <code>HashMap</code> does not; <code>BTreeMap</code> keeps keys sorted.</p></div></aside><aside class="alert trap"><b class="tag">Common trap</b><div><h3>Out of range panics</h3><p><code>ids[10]</code> stops the thread. <code>ids.get(10)</code> returns an <code>Option</code> you can handle.</p></div></aside><aside class="alert differs"><b class="tag">Differs from PHP</b><div><h3>Iterators are lazy</h3><p><code>map</code> and <code>filter</code> do nothing until something such as <code>collect()</code> or <code>sum()</code> consumes them.</p></div></aside></section><section id="ownership"><header><span class="num">08</span><h2>Ownership</h2></header><p class="lead">Every value has one owner. When the owner goes out of scope, the value is freed. This replaces the garbage collector.</p>
+<div class="pair"><figure class="php"><figcaption>PHP</figcaption><pre><code>$a = [1, 2, 3];
+$b = $a;          // behaves as a copy
+echo count($a);   // 3</code></pre></figure><figure class="rs"><figcaption>Rust</figcaption><pre><code>let a = vec![1, 2, 3];
+let b = a;              // ownership moves to b
+// println!(&quot;{}&quot;, a.len()); // error: a was moved
+
+let c = b.clone();      // explicit deep copy
+println!(&quot;{} {}&quot;, b.len(), c.len());
+
+let x = 5;
+let y = x;              // integers are Copy
+println!(&quot;{x} {y}&quot;);</code></pre></figure></div><aside class="alert trap"><b class="tag">Common trap</b><div><h3>Assignment can move a value</h3><p>Assigning or passing a <code>Vec</code>, <code>String</code> or most structs hands it over, and the old name is no longer usable. Simple types such as integers and <code>bool</code> are copied.</p></div></aside></section><section id="borrowing"><header><span class="num">09</span><h2>Borrowing and references</h2></header><p class="lead">Lend a value with <code>&amp;</code> when a function only needs to use it.</p>
+<div class="pair"><figure class="php"><figcaption>PHP</figcaption><pre><code>function total(array $km): int {
+    return array_sum($km);
+}
+
+function add(array &amp;$km): void {
+    $km[] = 10;
+}</code></pre></figure><figure class="rs"><figcaption>Rust</figcaption><pre><code>fn total(km: &amp;[u32]) -&gt; u32 {      // read only
+    km.iter().sum()
+}
+
+fn add(km: &amp;mut Vec&lt;u32&gt;) {        // may change
+    km.push(10);
+}
+
+let mut km = vec![5, 7];
+add(&amp;mut km);                      // visible at call site
+println!(&quot;{}&quot;, total(&amp;km));</code></pre></figure></div><aside class="alert differs"><b class="tag">Differs from PHP</b><div><h3>Many readers or one writer</h3><p>At any moment a value can have several <code>&amp;</code> references, or exactly one <code>&amp;mut</code>, never both. This rule prevents data races at compile time.</p></div></aside></section><section id="lifetimes"><header><span class="num">10</span><h2>Lifetimes</h2></header><p class="lead">A lifetime tells the compiler how long a returned reference stays valid.</p>
+<div class="pair"><figure class="php"><figcaption>PHP</figcaption><pre><code>// PHP keeps a value alive while
+// anything still refers to it.
+function longer(string $a, string $b): string {
+    return strlen($a) &gt;= strlen($b) ? $a : $b;
+}</code></pre></figure><figure class="rs"><figcaption>Rust</figcaption><pre><code>fn longer&lt;&#x27;a&gt;(a: &amp;&#x27;a str, b: &amp;&#x27;a str) -&gt; &amp;&#x27;a str {
+    if a.len() &gt;= b.len() { a } else { b }
+}
+println!(&quot;{}&quot;, longer(&quot;Cairo&quot;, &quot;Giza&quot;));</code></pre></figure></div><aside class="alert differs"><b class="tag">Differs from PHP</b><div><h3>Annotations describe, they do not extend</h3><p><code>'a</code> says the result lives no longer than the inputs. Most of the time the compiler works this out for you. As a beginner, returning an owned <code>String</code> is a good way out.</p></div></aside></section><section id="structs"><header><span class="num">11</span><h2>Structs and methods</h2></header><p class="lead">Data lives in a <code>struct</code> and behavior in an <code>impl</code> block.</p>
+<div class="pair"><figure class="php"><figcaption>PHP</figcaption><pre><code>class Vehicle {
+    public function __construct(
+        public string $plate,
+        public int $odometer = 0,
+    ) {}
+
+    public function drive(int $km): void {
+        $this-&gt;odometer += $km;
+    }
+}
+$v = new Vehicle(&quot;ABC-123&quot;);
+$v-&gt;drive(10);</code></pre></figure><figure class="rs"><figcaption>Rust</figcaption><pre><code>struct Vehicle {
+    plate: String,
+    odometer: u32,
+}
+
+impl Vehicle {
+    fn new(plate: &amp;str) -&gt; Self {
+        Self { plate: plate.to_string(), odometer: 0 }
+    }
+    fn drive(&amp;mut self, km: u32) {
+        self.odometer += km;
+    }
+}
+
+let mut v = Vehicle::new(&quot;ABC-123&quot;);
+v.drive(10);
+println!(&quot;{} {}&quot;, v.plate, v.odometer);</code></pre></figure></div><aside class="alert differs"><b class="tag">Differs from PHP</b><div><h3>No classes and no inheritance</h3><p>Reuse comes from composition and traits. <code>new</code> is only a naming convention. Fields are private outside their module unless marked <code>pub</code>.</p></div></aside></section><section id="enums"><header><span class="num">12</span><h2>Enums and match</h2></header><p class="lead">Rust enum variants can carry their own data.</p>
+<div class="pair"><figure class="php"><figcaption>PHP</figcaption><pre><code>enum Status { case Idle; case Moving; }
+
+$text = match ($status) {
+    Status::Idle   =&gt; &quot;parked&quot;,
+    Status::Moving =&gt; &quot;on road&quot;,
+};</code></pre></figure><figure class="rs"><figcaption>Rust</figcaption><pre><code>enum Status {
+    Idle,
+    Moving { speed: u32 },
+}
+
+let status = Status::Moving { speed: 80 };
+let text = match status {
+    Status::Idle =&gt; &quot;parked&quot;.to_string(),
+    Status::Moving { speed } =&gt; format!(&quot;{speed} km/h&quot;),
+};
+println!(&quot;{text}&quot;);</code></pre></figure></div><aside class="alert good"><b class="tag">Worth knowing</b><div><h3>match must cover every case</h3><p>Add a new variant and the compiler points to each <code>match</code> you need to update. PHP only throws <code>UnhandledMatchError</code> when the code runs.</p></div></aside></section><section id="option"><header><span class="num">13</span><h2>Option instead of null</h2></header><p class="lead">A value that may be missing has the type <code>Option&lt;T&gt;</code>: either <code>Some(value)</code> or <code>None</code>.</p>
+<div class="pair"><figure class="php"><figcaption>PHP</figcaption><pre><code>function findDriver(int $id): ?string {
+    return $id === 1 ? &quot;Omar&quot; : null;
+}
+
+echo findDriver(2) ?? &quot;unassigned&quot;;</code></pre></figure><figure class="rs"><figcaption>Rust</figcaption><pre><code>fn find_driver(id: u32) -&gt; Option&lt;&amp;&#x27;static str&gt; {
+    if id == 1 { Some(&quot;Omar&quot;) } else { None }
+}
+
+println!(&quot;{}&quot;, find_driver(2).unwrap_or(&quot;unassigned&quot;));
+
+if let Some(name) = find_driver(1) {
+    println!(&quot;{name}&quot;);
+}</code></pre></figure></div><aside class="alert differs"><b class="tag">Differs from PHP</b><div><h3>There is no null</h3><p>You cannot use an <code>Option&lt;String&gt;</code> as a <code>String</code> until you handle <code>None</code>.</p></div></aside></section><section id="errors"><header><span class="num">14</span><h2>Result instead of exceptions</h2></header><p class="lead">A function that can fail returns <code>Result&lt;T, E&gt;</code>: either <code>Ok</code> or <code>Err</code>.</p>
+<div class="pair"><figure class="php"><figcaption>PHP</figcaption><pre><code>function parseSpeed(string $raw): int {
+    if (!ctype_digit($raw)) {
+        throw new InvalidArgumentException();
+    }
+    return (int) $raw;
+}
+
+try {
+    echo parseSpeed(&quot;9x&quot;);
+} catch (InvalidArgumentException $e) {
+    echo &quot;bad packet&quot;;
+}</code></pre></figure><figure class="rs"><figcaption>Rust</figcaption><pre><code>use std::num::ParseIntError;
+
+fn parse_speed(raw: &amp;str) -&gt; Result&lt;u32, ParseIntError&gt; {
+    let speed = raw.parse::&lt;u32&gt;()?;  // return early on Err
+    Ok(speed)
+}
+
+match parse_speed(&quot;9x&quot;) {
+    Ok(speed) =&gt; println!(&quot;{speed}&quot;),
+    Err(e) =&gt; println!(&quot;bad packet: {e}&quot;),
+}</code></pre></figure></div><aside class="alert differs"><b class="tag">Differs from PHP</b><div><h3>No try or catch</h3><p>Errors are ordinary return values, and the signature shows that a function can fail. The <code>?</code> operator passes the error to the caller.</p></div></aside><aside class="alert trap"><b class="tag">Common trap</b><div><h3>unwrap() is not error handling</h3><p>It panics on <code>Err</code> or <code>None</code>. Keep it for tests, experiments and cases that truly cannot fail.</p></div></aside></section><section id="traits"><header><span class="num">15</span><h2>Traits and generics</h2></header><p class="lead">A trait is close to a PHP interface. Generics are checked by the compiler.</p>
+<div class="pair"><figure class="php"><figcaption>PHP</figcaption><pre><code>interface Reportable {
+    public function summary(): string;
+}
+
+class Trip implements Reportable {
+    public function summary(): string {
+        return &quot;Trip&quot;;
+    }
+}
+
+function show(Reportable $r): void {
+    echo $r-&gt;summary();
+}</code></pre></figure><figure class="rs"><figcaption>Rust</figcaption><pre><code>trait Reportable {
+    fn summary(&amp;self) -&gt; String;
+}
+
+struct Trip;
+
+impl Reportable for Trip {
+    fn summary(&amp;self) -&gt; String {
+        &quot;Trip&quot;.to_string()
+    }
+}
+
+fn show&lt;T: Reportable&gt;(r: &amp;T) {
+    println!(&quot;{}&quot;, r.summary());
+}
+show(&amp;Trip);</code></pre></figure></div><aside class="alert differs"><b class="tag">Differs from PHP</b><div><h3>Implementation is separate from the type</h3><p>You can implement your own trait for a type you did not write, including built-in ones. Traits may provide default methods.</p></div></aside></section><section id="concurrency"><header><span class="num">16</span><h2>Concurrency</h2></header><p class="lead">A PHP request usually runs on one thread and then discards its state. A Rust service stays running and can use many threads.</p>
+<div class="pair"><figure class="php"><figcaption>PHP</figcaption><pre><code>// Typical Laravel approach:
+// push work to a queue and let
+// separate worker processes run it.
+ProcessPacket::dispatch($packet);</code></pre></figure><figure class="rs"><figcaption>Rust</figcaption><pre><code>use std::sync::{Arc, Mutex};
+use std::thread;
+
+let count = Arc::new(Mutex::new(0));
+let handles: Vec&lt;_&gt; = (0..4).map(|_| {
+    let count = Arc::clone(&amp;count);
+    thread::spawn(move || *count.lock().unwrap() += 1)
+}).collect();
+
+for h in handles { h.join().unwrap(); }
+println!(&quot;{}&quot;, *count.lock().unwrap());  // 4</code></pre></figure></div><aside class="alert differs"><b class="tag">Differs from PHP</b><div><h3>Shared state must be declared</h3><p><code>Arc</code> shares ownership between threads and <code>Mutex</code> guards changes. Code that would cause a data race does not compile. Deadlocks are still possible.</p></div></aside><aside class="alert differs"><b class="tag">Differs from PHP</b><div><h3>async needs a runtime</h3><p><code>async fn</code> does nothing until awaited, and you need a runtime such as Tokio to drive it. Learn threads and ownership first.</p></div></aside></section>
+<section id="sheet"><h2>Cheat sheet</h2><div class="scroll"><table><thead><tr><th>Topic</th><th>PHP</th><th>Rust</th></tr></thead><tbody><tr><th>Variables</th><td>Mutable</td><td>Immutable unless <code>mut</code></td></tr><tr><th>Types</th><td>Dynamic, can coerce</td><td>Static, explicit conversion</td></tr><tr><th>Missing value</th><td><code>null</code></td><td><code>Option&lt;T&gt;</code></td></tr><tr><th>Failure</th><td>Exceptions</td><td><code>Result&lt;T, E&gt;</code></td></tr><tr><th>Memory</th><td>Reference counting and GC</td><td>Ownership and borrowing</td></tr><tr><th>Reuse</th><td>Classes, inheritance, traits</td><td>Structs, composition, traits</td></tr><tr><th>Packages</th><td>Composer</td><td>Cargo and crates</td></tr><tr><th>Errors found</th><td>Many at runtime</td><td>Many at compile time</td></tr></tbody></table></div></section>
+<section id="next"><h2>Next steps</h2><p class="lead">Build a small program that reads lines of vehicle speeds, rejects bad input with <code>Result</code>, and reports the speeding ones. Then practice with these:</p>
+<ul><li><a href="https://doc.rust-lang.org/book/">The Rust Book</a></li><li><a href="https://github.com/rust-lang/rustlings">Rustlings exercises</a></li><li><a href="https://doc.rust-lang.org/rust-by-example/">Rust by Example</a></li></ul>
+<p class="lead">Code samples are short excerpts. PHP samples assume PHP 8.1 or later.</p></section></main></div></div>
+<script>
+document.querySelectorAll('pre code').forEach(el=>{
+const re=/(\/\/.*$)|("(?:\\.|[^"\\])*")|\b(let|mut|fn|const|struct|enum|impl|trait|for|in|if|else|match|use|return|move|self|Self|function|class|public|new|echo|try|catch|throw|case|interface|implements)\b|\b(\d+(?:\.\d+)?)\b/gm;
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const t=el.textContent;let out='',i=0,m;
+while((m=re.exec(t))){const c=m[1]?'c':m[2]?'s':m[3]?'k':'n';out+=esc(t.slice(i,m.index))+'<span class="'+c+'">'+esc(m[0])+'</span>';i=re.lastIndex}
+el.innerHTML=out+esc(t.slice(i))});
+</script>
