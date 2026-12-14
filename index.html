@@ -452,102 +452,57 @@
 
     <footer>© 2026 Mohamed Mahfouz · Egypt</footer>
 </main>
-
 <script>
     (function () {
-        const ENDPOINT = 'https://analytics.mmahfouz.online/api/store';
+        const STORAGE_KEY = '_tracked_v1';
+        try {
+            if (localStorage.getItem(STORAGE_KEY)) return;
+            localStorage.setItem(STORAGE_KEY, '1');
+        } catch (e) {
+        }
+
         const params = new URLSearchParams(window.location.search);
-        const startTime = Date.now();
-        let maxScroll = 0;
+        const nav = performance.getEntriesByType('navigation')[0];
+        const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
 
-        // Anonymous persistent visitor ID & per-tab session ID
-        const getOrSetId = (storage, key) => {
-            try {
-                let id = storage.getItem(key);
-                if (!id) {
-                    id = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2));
-                    storage.setItem(key, id);
-                }
-                return id;
-            } catch (e) {
-                return null;
-            }
+        const payload = {
+            ref: params.get('ref') || null,
+            page: {
+                url: window.location.href,
+                path: window.location.pathname,
+                title: document.title,
+                referrer: document.referrer || null,
+                nav_type: nav ? nav.type : null,
+                load_ms: nav ? Math.round(nav.loadEventEnd) : null
+            },
+            device: {
+                user_agent: navigator.userAgent,
+                language: navigator.language || null,
+                languages: navigator.languages || [],
+                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || null,
+                screen: `${window.screen.width}x${window.screen.height}`,
+                viewport: `${window.innerWidth}x${window.innerHeight}`,
+                dpr: window.devicePixelRatio || 1,
+                touch_points: navigator.maxTouchPoints || 0,
+                cpu_cores: navigator.hardwareConcurrency || null,
+                ram_gb: navigator.deviceMemory || null,
+                dark_mode: window.matchMedia('(prefers-color-scheme: dark)').matches
+            },
+            network: conn ? {
+                type: conn.effectiveType || null,
+                downlink_mbps: conn.downlink || null,
+                rtt_ms: conn.rtt || null,
+                save_data: conn.saveData || false
+            } : null,
+            timestamp: new Date().toISOString()
         };
 
-        const visitorId = getOrSetId(localStorage, '_vid');
-        const sessionId = getOrSetId(sessionStorage, '_sid');
-
-        // Track maximum scroll depth percentage
-        window.addEventListener('scroll', () => {
-            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-            if (docHeight > 0) {
-                const pct = Math.min(100, Math.round((window.scrollY / docHeight) * 100));
-                if (pct > maxScroll) maxScroll = pct;
-            }
-        }, {passive: true});
-
-        const sendEvent = (eventType, extra = {}) => {
-            const nav = performance.getEntriesByType('navigation')[0];
-            const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-
-            const payload = {
-                event: eventType,
-                visitor_id: visitorId,
-                session_id: sessionId,
-                ref: params.get('ref') || null,
-                page: {
-                    url: window.location.href,
-                    path: window.location.pathname,
-                    title: document.title,
-                    referrer: document.referrer || null,
-                    nav_type: nav ? nav.type : null,
-                    load_ms: nav ? Math.round(nav.loadEventEnd) : null
-                },
-                device: {
-                    user_agent: navigator.userAgent,
-                    language: navigator.language || null,
-                    languages: navigator.languages || [],
-                    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || null,
-                    screen: `${window.screen.width}x${window.screen.height}`,
-                    viewport: `${window.innerWidth}x${window.innerHeight}`,
-                    dpr: window.devicePixelRatio || 1,
-                    touch_points: navigator.maxTouchPoints || 0,
-                    cpu_cores: navigator.hardwareConcurrency || null,
-                    ram_gb: navigator.deviceMemory || null,
-                    dark_mode: window.matchMedia('(prefers-color-scheme: dark)').matches
-                },
-                network: conn ? {
-                    type: conn.effectiveType || null,
-                    downlink_mbps: conn.downlink || null,
-                    rtt_ms: conn.rtt || null,
-                    save_data: conn.saveData || false
-                } : null,
-                timestamp: new Date().toISOString(),
-                ...extra
-            };
-
-            fetch(ENDPOINT, {
-                method: 'POST',
-                headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify(payload),
-                keepalive: true
-            }).catch(() => {
-            });
-        };
-
-        // 1. Fire immediately on page load
-        sendEvent('page_view');
-
-        // 2. Fire when user leaves or hides the tab (captures time spent & scroll depth)
-        let leaveSent = false;
-        document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'hidden' && !leaveSent) {
-                leaveSent = true;
-                sendEvent('page_leave', {
-                    duration_sec: Math.round((Date.now() - startTime) / 1000),
-                    max_scroll_pct: maxScroll
-                });
-            }
+        fetch('https://analytics.mmahfouz.online/api/store', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify(payload),
+            keepalive: true
+        }).catch(() => {
         });
     })();
 </script>
