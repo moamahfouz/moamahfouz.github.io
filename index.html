@@ -452,12 +452,18 @@
 
     <footer>© 2026 Mohamed Mahfouz · Egypt</footer>
 </main>
+
 <script>
     (function () {
-        const STORAGE_KEY = '_tracked_v1';
+        const STORAGE_KEY = '_visitor_id';
+        let visitorId = null;
+
         try {
-            if (localStorage.getItem(STORAGE_KEY)) return;
-            localStorage.setItem(STORAGE_KEY, '1');
+            visitorId = localStorage.getItem(STORAGE_KEY);
+            if (!visitorId) {
+                visitorId = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36));
+                localStorage.setItem(STORAGE_KEY, visitorId);
+            }
         } catch (e) {
         }
 
@@ -466,6 +472,7 @@
         const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
 
         const payload = {
+            visitor_id: visitorId,
             ref: params.get('ref') || null,
             page: {
                 url: window.location.href,
