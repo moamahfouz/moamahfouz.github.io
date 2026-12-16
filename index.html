@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
@@ -398,7 +398,7 @@
             <span class="link-sub">Code & side projects</span>
           </span>
         </span>
-            <span class="arrow">↗</span>
+            <span class="arrow">â†—</span>
         </a>
 
         <a class="link-row" href="https://linkedin.com/in/moamahfouz" target="_blank" rel="noopener">
@@ -410,7 +410,7 @@
             <span class="link-sub">Work history & recommendations</span>
           </span>
         </span>
-            <span class="arrow">↗</span>
+            <span class="arrow">â†—</span>
         </a>
 
         <a class="link-row whatsapp" href="https://wa.me/201099633746" target="_blank" rel="noopener">
@@ -422,7 +422,7 @@
             <span class="link-sub">Fastest way to reach me</span>
           </span>
         </span>
-            <span class="arrow">↗</span>
+            <span class="arrow">â†—</span>
         </a>
 
         <a class="link-row youtube" href="https://youtube.com/@reachstar" target="_blank" rel="noopener">
@@ -431,10 +431,10 @@
                   d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.55A3.02 3.02 0 0 0 .5 6.19 31.6 31.6 0 0 0 0 12a31.6 31.6 0 0 0 .5 5.81 3.02 3.02 0 0 0 2.12 2.14C4.5 20.5 12 20.5 12 20.5s7.5 0 9.38-.55a3.02 3.02 0 0 0 2.12-2.14A31.6 31.6 0 0 0 24 12a31.6 31.6 0 0 0-.5-5.81ZM9.6 15.5v-7l6.27 3.5-6.27 3.5Z"/></svg>
           <span>
             <span class="link-label">youtube</span>
-            <span class="link-sub">reachstar — programming concepts explained</span>
+            <span class="link-sub">reachstar â€” programming concepts explained</span>
           </span>
         </span>
-            <span class="arrow">↗</span>
+            <span class="arrow">â†—</span>
         </a>
 
         <a class="link-row" href="mailto:moa.mahfouz@gmail.com">
@@ -446,73 +446,14 @@
             <span class="link-sub">For proposals & inquiries</span>
           </span>
         </span>
-            <span class="arrow">↗</span>
+            <span class="arrow">â†—</span>
         </a>
     </nav>
 
-    <footer>© 2026 Mohamed Mahfouz · Egypt</footer>
+    <footer>Â© 2026 Mohamed Mahfouz Â· Egypt</footer>
 </main>
 
-<script>
-    (function () {
-        const STORAGE_KEY = '_visitor_id';
-        let visitorId = null;
-
-        try {
-            visitorId = localStorage.getItem(STORAGE_KEY);
-            if (!visitorId) {
-                visitorId = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36));
-                localStorage.setItem(STORAGE_KEY, visitorId);
-            }
-        } catch (e) {
-        }
-
-        const params = new URLSearchParams(window.location.search);
-        const nav = performance.getEntriesByType('navigation')[0];
-        const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-
-        const payload = {
-            visitor_id: visitorId,
-            ref: params.get('ref') || null,
-            page: {
-                url: window.location.href,
-                path: window.location.pathname,
-                title: document.title,
-                referrer: document.referrer || null,
-                nav_type: nav ? nav.type : null,
-                load_ms: nav ? Math.round(nav.loadEventEnd) : null
-            },
-            device: {
-                user_agent: navigator.userAgent,
-                language: navigator.language || null,
-                languages: navigator.languages || [],
-                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || null,
-                screen: `${window.screen.width}x${window.screen.height}`,
-                viewport: `${window.innerWidth}x${window.innerHeight}`,
-                dpr: window.devicePixelRatio || 1,
-                touch_points: navigator.maxTouchPoints || 0,
-                cpu_cores: navigator.hardwareConcurrency || null,
-                ram_gb: navigator.deviceMemory || null,
-                dark_mode: window.matchMedia('(prefers-color-scheme: dark)').matches
-            },
-            network: conn ? {
-                type: conn.effectiveType || null,
-                downlink_mbps: conn.downlink || null,
-                rtt_ms: conn.rtt || null,
-                save_data: conn.saveData || false
-            } : null,
-            timestamp: new Date().toISOString()
-        };
-
-        fetch('https://analytics.mmahfouz.online/api/store', {
-            method: 'POST',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify(payload),
-            keepalive: true
-        }).catch(() => {
-        });
-    })();
-</script>
-
+<script src="./analytics.js"></script>
 </body>
 </html>
+

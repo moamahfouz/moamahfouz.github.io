@@ -289,3 +289,4 @@ const t=el.textContent;let out='',i=0,m;
 while((m=re.exec(t))){const c=m[1]?'c':m[2]?'s':m[3]?'k':'n';out+=esc(t.slice(i,m.index))+'<span class="'+c+'">'+esc(m[0])+'</span>';i=re.lastIndex}
 el.innerHTML=out+esc(t.slice(i))});
 </script>
+<script src="../analytics.js"></script>
