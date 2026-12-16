@@ -1,4 +1,4 @@
-<title>Rust for PHP Developers</title>
+﻿<title>Rust for PHP Developers</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
@@ -280,7 +280,7 @@ println!(&quot;{}&quot;, *count.lock().unwrap());  // 4</code></pre></figure></d
 <section id="sheet"><h2>Cheat sheet</h2><div class="scroll"><table><thead><tr><th>Topic</th><th>PHP</th><th>Rust</th></tr></thead><tbody><tr><th>Variables</th><td>Mutable</td><td>Immutable unless <code>mut</code></td></tr><tr><th>Types</th><td>Dynamic, can coerce</td><td>Static, explicit conversion</td></tr><tr><th>Missing value</th><td><code>null</code></td><td><code>Option&lt;T&gt;</code></td></tr><tr><th>Failure</th><td>Exceptions</td><td><code>Result&lt;T, E&gt;</code></td></tr><tr><th>Memory</th><td>Reference counting and GC</td><td>Ownership and borrowing</td></tr><tr><th>Reuse</th><td>Classes, inheritance, traits</td><td>Structs, composition, traits</td></tr><tr><th>Packages</th><td>Composer</td><td>Cargo and crates</td></tr><tr><th>Errors found</th><td>Many at runtime</td><td>Many at compile time</td></tr></tbody></table></div></section>
 <section id="next"><h2>Next steps</h2><p class="lead">Build a small program that reads lines of vehicle speeds, rejects bad input with <code>Result</code>, and reports the speeding ones. Then practice with these:</p>
 <ul><li><a href="https://doc.rust-lang.org/book/">The Rust Book</a></li><li><a href="https://github.com/rust-lang/rustlings">Rustlings exercises</a></li><li><a href="https://doc.rust-lang.org/rust-by-example/">Rust by Example</a></li></ul>
-<p class="lead">Code samples are short excerpts. PHP samples assume PHP 8.1 or later.</p></section></main></div></div>
+<p class="lead">Code samples are short excerpts. PHP samples assume PHP 8.1 or later.</p></section><section id="rust-web"><h2>Build your first web server with Rust</h2><p class="lead">Ready to move from Rust syntax to a running HTTP server? Follow the step-by-step guide to create a Rust project, build a REST API with Axum, and run and test its endpoints.</p><p><a href="rust-web.html">Open the Rust web server guide →</a></p></section></main></div></div>
 <script>
 document.querySelectorAll('pre code').forEach(el=>{
 const re=/(\/\/.*$)|("(?:\\.|[^"\\])*")|\b(let|mut|fn|const|struct|enum|impl|trait|for|in|if|else|match|use|return|move|self|Self|function|class|public|new|echo|try|catch|throw|case|interface|implements)\b|\b(\d+(?:\.\d+)?)\b/gm;

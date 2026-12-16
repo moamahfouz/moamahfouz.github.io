@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rust Backend — Your First REST API</title>
+<style>
+:root{--bg:#10131b;--panel:#171c27;--panel2:#0c1018;--text:#e8edf5;--muted:#9ba8ba;--line:#303949;--accent:#e58b62;--green:#8fc7a5;--blue:#8ab8e8;--yellow:#e7c47a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.65 Inter,Segoe UI,Arial,sans-serif}
+header{padding:46px max(28px,calc((100vw - 1320px)/2));border-bottom:1px solid var(--line);background:linear-gradient(120deg,#171d29,#10131b)}
+header h1{font-size:clamp(30px,4vw,48px);line-height:1.1;margin:0 0 14px;letter-spacing:-1px}header p{max-width:850px;color:var(--muted);font-size:17px;margin:0}
+.layout{max-width:1320px;margin:auto;display:grid;grid-template-columns:230px minmax(0,1fr);gap:42px;padding:34px 28px}
+aside{position:sticky;top:20px;align-self:start;max-height:calc(100vh - 40px);overflow:auto;padding-right:8px}
+aside .group{font-size:12px;text-transform:uppercase;letter-spacing:.09em;color:var(--accent);font-weight:700;margin:20px 0 8px}
+aside a{display:block;color:var(--muted);text-decoration:none;padding:5px 8px;border-radius:6px;font-size:13px}
+aside a:hover{background:var(--panel);color:var(--text)}
+main{min-width:0;max-width:980px}section{padding:0 0 44px;margin:0 0 38px;border-bottom:1px solid var(--line);scroll-margin-top:24px}
+.kicker{color:var(--accent);font-size:13px;font-weight:700;letter-spacing:.08em}
+h2{font-size:27px;margin:3px 0 10px}h3{font-size:18px;margin:25px 0 9px}p{color:#c4cddd} .muted{color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:16px;margin:14px 0}
+.card strong{color:var(--text)}.note{border:1px solid #755744;background:#332720;border-radius:8px;padding:15px 18px;margin:18px 0;color:#e8d5c8}.tip{border-color:#42654f;background:#1b2a22}.warn{border-color:#75643d;background:#2d291e}
+pre{margin:0;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:16px;overflow:auto;color:#d9e4f2;font:13px/1.65 Consolas,Monaco,monospace;white-space:pre}
+.codehead{padding:8px 13px;background:#141a24;border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0;color:var(--accent);font-size:12px}
+.codehead+pre{border-radius:0 0 8px 8px}
+.inline{font-family:Consolas,monospace;color:#f0b28e;background:#222936;padding:2px 5px;border-radius:4px}
+table{width:100%;border-collapse:collapse;margin:15px 0;font-size:14px}th,td{text-align:left;border-bottom:1px solid var(--line);padding:10px 12px}th{color:var(--accent);background:#171c27}
+.steps{counter-reset:step}.step{position:relative;padding-left:42px;margin:18px 0}.step:before{counter-increment:step;content:counter(step);position:absolute;left:0;top:0;width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#392b26;color:#ffb18b;font-weight:700}
+.endpoint{display:inline-block;font:12px Consolas,monospace;border-radius:5px;padding:3px 7px;margin-right:7px}.get{background:#183329;color:#9de0b8}.post{background:#183149;color:#9dc9f3}
+footer{color:var(--muted);font-size:13px;padding:10px 0 40px}
+a{color:#9fc7f1}
+@media(max-width:850px){.layout{grid-template-columns:1fr;gap:20px;padding:24px 18px}aside{position:static;max-height:none;border-bottom:1px solid var(--line);padding-bottom:15px}aside nav{display:grid;grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}header{padding:32px 20px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Rust Backend: Your First REST API</h1>
+  <p>A practical, PHP/Laravel-oriented guide. Start from a clean machine, create a Rust project from scratch, build a REST API with Tokio, Axum, and Serde, then test it with your preferred HTTP client.</p>
+</header>
+<div class="layout">
+<aside>
+  <div class="group">Getting started</div>
+  <nav>
+    <a href="#before">01 · Before you start</a>
+    <a href="#create">02 · Create the project</a>
+    <a href="#deps">03 · Add dependencies</a>
+    <a href="#code">04 · Write the API</a>
+    <a href="#run">05 · Run the server</a>
+    <a href="#test">06 · Test endpoints</a>
+    <a href="#understand">07 · Understand the code</a>
+    <a href="#errors">08 · Common errors</a>
+    <a href="#next">09 · What comes next</a>
+  </nav>
+  <div class="group">Reference</div>
+  <nav>
+    <a href="#mapping">PHP ↔ Rust mapping</a>
+    <a href="#links">Official documentation</a>
+  </nav>
+</aside>
+<main>
+<section id="before">
+  <div class="kicker">START HERE · 01</div><h2>Before you start</h2>
+  <p>This guide starts from zero. You do not need an existing Rust project or any previous Rust code. You will create a fresh project and build the API step by step.</p>
+  <h3>Check your Rust installation</h3>
+  <p>Open a terminal (PowerShell, Command Prompt, Windows Terminal, or a Linux/macOS terminal) and run:</p>
+  <div class="codehead">Terminal</div><pre><code>rustc --version
+cargo --version</code></pre>
+  <p>If both commands print version numbers, continue to the next section. If they are not found, install Rust using the official <a href="https://www.rust-lang.org/tools/install" target="_blank" rel="noreferrer">Rust installation guide</a>.</p>
+  <div class="note"><strong>Windows note:</strong> The MSVC Rust toolchain requires the Visual Studio C++ Build Tools and a Windows SDK. The official Rust installer can guide you through installing these prerequisites. On Ubuntu/Debian, you will typically need a C compiler and linker, for example <span class="inline">sudo apt install build-essential</span>.</div>
+  <div class="note tip"><strong>What we are building:</strong> a tiny Vehicle API with a health endpoint, a list endpoint, and a JSON POST endpoint. It will not use a database yet; the goal is to understand the HTTP layer first.</div>
+  <p>Tools:</p>
+  <ul><li>Rust compiler and Cargo</li><li>VS Code (or Cursor) with the <strong>rust-analyzer</strong> extension</li><li>PowerShell, Windows Terminal, Postman, or curl for requests</li></ul>
+</section>
+
+<section id="create">
+  <div class="kicker">PROJECT SETUP · 02</div><h2>Create a new Rust project</h2>
+  <p>Choose a directory where you keep your development projects, open a terminal there, and run:</p>
+  <div class="codehead">Terminal · Windows, Linux, or macOS</div><pre><code>cargo new rust-blog
+cd rust-blog</code></pre>
+  <p>Open the new folder in your editor. For VS Code:</p>
+  <div class="codehead">Terminal</div><pre><code>code .</code></pre>
+  <p>Your newly generated project should look approximately like this:</p>
+  <pre><code>rust-blog/
+├── Cargo.toml
+├── Cargo.lock
+└── src/
+    └── main.rs</code></pre>
+  <p><span class="inline">Cargo.toml</span> is the project manifest: it records package information and dependencies. <span class="inline">Cargo.lock</span> records the exact resolved dependency versions for this application.</p>
+</section>
+
+<section id="deps">
+  <div class="kicker">DEPENDENCIES · 03</div><h2>Add the web-server crates</h2>
+  <p>Run these commands from the folder containing <span class="inline">Cargo.toml</span>:</p>
+  <div class="codehead">Terminal</div><pre><code>cargo add axum
+cargo add tokio --features full
+cargo add serde --features derive
+cargo add serde_json</code></pre>
+  <div class="grid">
+    <div class="card"><strong>Axum</strong><p class="muted">HTTP routing, request extraction, and responses. Think of it as the web-framework layer.</p></div>
+    <div class="card"><strong>Tokio</strong><p class="muted">Async runtime that executes asynchronous tasks and networking operations.</p></div>
+    <div class="card"><strong>Serde</strong><p class="muted">Converts Rust data structures to/from formats such as JSON.</p></div>
+    <div class="card"><strong>serde_json</strong><p class="muted">JSON data-format support used by Serde.</p></div>
+  </div>
+  <div class="note"><strong>PHP comparison:</strong> <span class="inline">cargo add axum</span> is conceptually similar to <span class="inline">composer require</span>. Cargo updates <span class="inline">Cargo.toml</span> and <span class="inline">Cargo.lock</span>.</div>
+</section>
+
+<section id="code">
+  <div class="kicker">IMPLEMENTATION · 04</div><h2>Write your first REST API</h2>
+  <p>Replace everything in <span class="inline">src/main.rs</span> with the complete code below:</p>
+  <div class="codehead">src/main.rs</div><pre><code>use axum::{
+    extract::Json,
+    http::StatusCode,
+    routing::{get, post},
+    Router,
+};
+use serde::{Deserialize, Serialize};
+
+#[derive(Serialize)]
+struct Vehicle {
+    id: u64,
+    name: String,
+    speed: u32,
+}
+
+#[derive(Deserialize)]
+struct CreateVehicle {
+    name: String,
+    speed: u32,
+}
+
+async fn home() -&gt; &'static str {
+    "Welcome to Rust Vehicle API!"
+}
+
+async fn health_check() -&gt; &'static str {
+    "OK"
+}
+
+async fn list_vehicles() -&gt; Json&lt;Vec&lt;Vehicle&gt;&gt; {
+    let vehicles = vec![
+        Vehicle {
+            id: 1,
+            name: "Toyota".to_string(),
+            speed: 95,
+        },
+        Vehicle {
+            id: 2,
+            name: "Nissan".to_string(),
+            speed: 125,
+        },
+    ];
+
+    Json(vehicles)
+}
+
+async fn create_vehicle(
+    Json(payload): Json&lt;CreateVehicle&gt;,
+) -&gt; (StatusCode, Json&lt;Vehicle&gt;) {
+    let vehicle = Vehicle {
+        id: 3,
+        name: payload.name,
+        speed: payload.speed,
+    };
+
+    (StatusCode::CREATED, Json(vehicle))
+}
+
+#[tokio::main]
+async fn main() {
+    let app = Router::new()
+        .route("/", get(home))
+        .route("/health", get(health_check))
+        .route("/api/vehicles", get(list_vehicles).post(create_vehicle));
+
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:3000")
+        .await
+        .expect("Failed to bind port 3000");
+
+    println!("API running at http://127.0.0.1:3000");
+
+    axum::serve(listener, app)
+        .await
+        .expect("Server error");
+}</code></pre>
+  <div class="note warn"><strong>Important:</strong> this is an in-memory learning example. The GET endpoint returns two sample vehicles, and POST constructs a response with ID 3. It does not save anything to a database or preserve submitted data after the request.</div>
+</section>
+
+<section id="run">
+  <div class="kicker">RUN IT · 05</div><h2>Start the server</h2>
+  <p>In the project terminal:</p>
+  <div class="codehead">Terminal</div><pre><code>cargo run</code></pre>
+  <p>The first run may take a little while because Cargo downloads and compiles dependencies. A successful run should show a message similar to:</p>
+  <pre><code>API running at http://127.0.0.1:3000</code></pre>
+  <p>Keep this terminal open while testing. Stop the server with <span class="inline">Ctrl + C</span>.</p>
+  <div class="note tip"><strong>Automatic rebuild during development:</strong> install a file watcher once with <span class="inline">cargo install cargo-watch</span>, then run <span class="inline">cargo watch -x run</span>. It watches your files, rebuilds, and restarts the process when you save changes. Alternatively, use a current watcher such as <span class="inline">bacon</span>.</div>
+</section>
+
+<section id="test">
+  <div class="kicker">HTTP TESTING · 06</div><h2>Test the endpoints</h2>
+  <h3><span class="endpoint get">GET</span> /</h3>
+  <p>Open <span class="inline">http://127.0.0.1:3000/</span> in your browser.</p>
+  <pre><code>Welcome to Rust Vehicle API!</code></pre>
+
+  <h3><span class="endpoint get">GET</span> /health</h3>
+  <p>Open <span class="inline">http://127.0.0.1:3000/health</span>.</p>
+  <pre><code>OK</code></pre>
+
+  <h3><span class="endpoint get">GET</span> /api/vehicles</h3>
+  <p>Open <span class="inline">http://127.0.0.1:3000/api/vehicles</span>.</p>
+  <pre><code>[
+  {"id":1,"name":"Toyota","speed":95},
+  {"id":2,"name":"Nissan","speed":125}
+]</code></pre>
+
+  <h3><span class="endpoint post">POST</span> /api/vehicles</h3>
+  <p>Use Postman, or run this in a second PowerShell window while the server is running:</p>
+  <div class="codehead">PowerShell</div><pre><code>$body = @{
+    name = "Hyundai"
+    speed = 110
+} | ConvertTo-Json
+
+Invoke-RestMethod `
+  -Uri "http://127.0.0.1:3000/api/vehicles" `
+  -Method Post `
+  -ContentType "application/json" `
+  -Body $body</code></pre>
+  <p>Expected response (the PowerShell display may format it as an object):</p>
+  <pre><code>{
+  "id": 3,
+  "name": "Hyundai",
+  "speed": 110
+}</code></pre>
+  <p>The endpoint responds with HTTP <span class="inline">201 Created</span>.</p>
+</section>
+
+<section id="understand">
+  <div class="kicker">READ THE CODE · 07</div><h2>Understand the important Rust concepts</h2>
+  <h3>1. Structs: your data model</h3>
+  <pre><code>struct Vehicle {
+    id: u64,
+    name: String,
+    speed: u32,
+}</code></pre>
+  <p>A struct groups related fields into one type. It is somewhat like a typed PHP class or DTO, but it does not automatically provide ORM behavior.</p>
+
+  <h3>2. Derive: generate useful behavior</h3>
+  <pre><code>#[derive(Serialize)]
+struct Vehicle { /* fields */ }</code></pre>
+  <p><span class="inline">Serialize</span> tells Serde how to turn this struct into JSON. <span class="inline">Deserialize</span> tells Serde how to build a struct from incoming JSON. These are traits, and <span class="inline">derive</span> generates their implementations.</p>
+
+  <h3>3. The JSON extractor</h3>
+  <pre><code>async fn create_vehicle(
+    Json(payload): Json&lt;CreateVehicle&gt;,
+)</code></pre>
+  <p>Axum reads the request body, parses JSON, and deserializes it into <span class="inline">CreateVehicle</span>. If the body is invalid or does not match the expected type, Axum returns a client error rather than calling your handler normally.</p>
+
+  <h3>4. Async handlers</h3>
+  <pre><code>async fn health_check() -&gt; &'static str {
+    "OK"
+}</code></pre>
+  <p><span class="inline">async</span> marks an asynchronous function. Tokio runs the async tasks. This is useful when handlers wait for network or database I/O; it does not automatically make CPU-heavy work faster.</p>
+
+  <h3>5. HTTP status codes and response types</h3>
+  <pre><code>(StatusCode::CREATED, Json(vehicle))</code></pre>
+  <p>This returns both an HTTP status code and a JSON response. It is similar in intent to Laravel's <span class="inline">return response()-&gt;json($data, 201)</span>.</p>
+</section>
+
+<section id="errors">
+  <div class="kicker">TROUBLESHOOTING · 08</div><h2>Common errors</h2>
+  <table>
+    <tr><th>Problem</th><th>What to do</th></tr>
+    <tr><td><span class="inline">cargo</span> is not recognized</td><td>Open a new terminal after Rust installation. Check that Cargo's bin directory is on PATH.</td></tr>
+    <tr><td>Address already in use</td><td>Stop the other server using port 3000, or change the port in <span class="inline">TcpListener::bind</span>.</td></tr>
+    <tr><td>Unresolved import</td><td>Confirm you ran all <span class="inline">cargo add</span> commands in the folder containing Cargo.toml.</td></tr>
+    <tr><td>Compilation error</td><td>Read the first compiler error carefully. Rust errors often point to the exact line and explain the expected type.</td></tr>
+    <tr><td>POST returns 422</td><td>Check that the request is valid JSON and includes both <span class="inline">name</span> and <span class="inline">speed</span> with the expected types.</td></tr>
+  </table>
+</section>
+
+<section id="next">
+  <div class="kicker">NEXT STEPS · 09</div><h2>What we will build next</h2>
+  <p>Do not rush into MySQL yet. First, understand the request/response lifecycle and Rust's type system.</p>
+  <ol>
+    <li><strong>Path and query extractors:</strong> <span class="inline">/api/vehicles/42</span> and <span class="inline">?page=2</span>.</li>
+    <li><strong>Validation and errors:</strong> return consistent API errors and proper HTTP status codes.</li>
+    <li><strong>Shared application state:</strong> understand <span class="inline">State</span>, <span class="inline">Clone</span>, and <span class="inline">Arc</span>.</li>
+    <li><strong>Ownership and borrowing:</strong> understand why Rust moves values and how references work.</li>
+    <li><strong>Database:</strong> connect MySQL using SQLx and implement persistent CRUD.</li>
+    <li><strong>Production:</strong> configuration, logging, tests, Docker, and deployment with systemd/Nginx.</li>
+  </ol>
+  <div class="note tip"><strong>Your task:</strong> get all four endpoints working. Then change the sample vehicle names and add a third vehicle to the GET response yourself. If you hit a compiler error, keep the full error message — it is part of learning Rust.</div>
+</section>
+
+<section id="mapping">
+  <div class="kicker">QUICK REFERENCE</div><h2>PHP / Laravel to Rust / Axum</h2>
+  <table>
+    <tr><th>PHP / Laravel</th><th>Rust ecosystem</th></tr>
+    <tr><td>Composer</td><td>Cargo</td></tr>
+    <tr><td>composer.json</td><td>Cargo.toml</td></tr>
+    <tr><td>Package</td><td>Crate</td></tr>
+    <tr><td>Route::get()</td><td>Router::route(..., get(...))</td></tr>
+    <tr><td>Controller action</td><td>Axum handler function</td></tr>
+    <tr><td>Request validation / DTO</td><td>Typed request struct + validation logic</td></tr>
+    <tr><td>response()-&gt;json()</td><td>Json(...) response</td></tr>
+    <tr><td>Middleware</td><td>Tower layers / Axum middleware</td></tr>
+    <tr><td>Artisan serve</td><td>Run the compiled server binary (usually behind a process manager in production)</td></tr>
+  </table>
+</section>
+
+<section id="links">
+  <div class="kicker">OFFICIAL REFERENCES</div><h2>Documentation</h2>
+  <ul>
+    <li><a href="https://docs.rs/axum/latest/axum/" target="_blank" rel="noreferrer">Axum documentation</a> — routing, handlers, extractors, and responses.</li>
+    <li><a href="https://tokio.rs/tokio/tutorial" target="_blank" rel="noreferrer">Tokio tutorial</a> — asynchronous runtime concepts.</li>
+    <li><a href="https://serde.rs/" target="_blank" rel="noreferrer">Serde documentation</a> — serialization and deserialization.</li>
+    <li><a href="https://doc.rust-lang.org/book/" target="_blank" rel="noreferrer">The Rust Book</a> — language fundamentals, ownership, and borrowing.</li>
+    <li><a href="https://doc.rust-lang.org/cargo/" target="_blank" rel="noreferrer">Cargo documentation</a> — packages, dependencies, builds, and tests.</li>
+  </ul>
+</section>
+<footer>Prepared as a hands-on, public learning guide. Start with a new project and follow the steps in order. Examples use the Axum 0.8-style routing API; Cargo resolves crate versions when you add dependencies.</footer>
+</main>
+</div>
+</body>
+</html>
